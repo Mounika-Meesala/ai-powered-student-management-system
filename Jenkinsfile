@@ -4,6 +4,7 @@ pipeline {
 
     environment {
         DOCKER = 'C:\\Users\\MOUNIKA\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
+        DOCKER_COMPOSE = 'C:\\Users\\MOUNIKA\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker-compose.exe'
         IMAGE_NAME = 'student-management'
     }
 
@@ -44,22 +45,30 @@ pipeline {
             steps {
                 bat '"%DOCKER%" build -t %IMAGE_NAME%:%BUILD_NUMBER% -t %IMAGE_NAME%:latest .'
             }
-        }
+        }     
+stage('Deploy Application') {
+    steps {
+        withCredentials([
+            file(credentialsId: 'student-management-env',
+                 variable: 'ENV_FILE')
+        ]) {
+            bat '''
+            copy /Y "%ENV_FILE%" ".env"
+            if errorlevel 1 exit /b 1
 
-        stage('Deploy Application') {
-            steps {
-                withCredentials([
-                    file(credentialsId: 'student-management-env',
-                         variable: 'ENV_FILE')
-                ]) {
-                    bat '''
-                    copy /Y "%ENV_FILE%" ".env"
-                    "%DOCKER%" --context desktop-linux compose -p student-management up -d --build app
-                    del /Q ".env"
-                    '''
-                }
-            }
+            "%DOCKER_COMPOSE%" -H npipe:////./pipe/dockerDesktopLinuxEngine -p student-management up -d --build app
+
+            if errorlevel 1 (
+                del /Q ".env"
+                exit /b 1
+            )
+
+            del /Q ".env"
+            '''
         }
+    }
+}
+
     }
 
     post {

@@ -47,9 +47,6 @@ pipeline {
         }
 
         stage('Deploy Application') {
-            when {
-                branch 'main'
-            }
             steps {
                 withCredentials([
                     file(credentialsId: 'student-management-env',

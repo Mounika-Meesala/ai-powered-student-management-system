@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Student Registration</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #F7F8FC;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 34px;
+            width: 370px;
+            border-radius: 16px;
+            border: 1px solid #ECEEF4;
+            box-shadow: 0 10px 30px rgba(31, 36, 55, 0.06);
+        }
+
+        h2 {
+            text-align: center;
+            color: #485175;
+            margin-bottom: 16px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            box-sizing: border-box;
+            border: 1px solid #E4E7F0;
+            border-radius: 10px;
+            background: #F9FAFC;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #F29F74;
+            background: #FFFFFF;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #485175;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 14px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #3A4263;
+        }
+
+        .message {
+            text-align: center;
+            color: #C93B3B;
+            font-size: 13px;
+        }
+
+        a {
+            display: block;
+            text-align: center;
+            margin-top: 16px;
+            color: #E2804F;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Student Registration</h2>
+
+    <p class="message" th:if="${error}" th:text="${error}"></p>
+
+    <form th:action="@{/register}" method="post">
+
+        <input type="text"
+               name="rollNumber"
+               placeholder="College Roll Number"
+               required>
+
+        <input type="email"
+               name="email"
+               placeholder="College Email"
+               required>
+
+        <input type="text"
+               name="username"
+               placeholder="Create Username"
+               required>
+
+        <input type="password"
+               name="password"
+               placeholder="Create Password"
+               minlength="8"
+               required>
+
+        <button type="submit">Register</button>
+
+    </form>
+
+    <a th:href="@{/login}">Already have an account? Login</a>
+
+</div>
+
+</body>
+</html>

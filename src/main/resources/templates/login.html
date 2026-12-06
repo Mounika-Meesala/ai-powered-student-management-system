@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Student Management System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #F7F8FC;
+        }
+
+        .login-container {
+            width: 390px;
+            padding: 36px;
+            background: #FFFFFF;
+            border-radius: 16px;
+            border: 1px solid #ECEEF4;
+            box-shadow: 0 10px 30px rgba(31, 36, 55, 0.06);
+        }
+
+        h2 {
+            text-align: center;
+            color: #485175;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #8C93A6;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            color: #373E56;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #E4E7F0;
+            border-radius: 10px;
+            background: #F9FAFC;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #F29F74;
+            background: #FFFFFF;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 22px;
+            border: none;
+            border-radius: 10px;
+            background: #485175;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #3A4263;
+        }
+
+        .message {
+            padding: 10px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .error {
+            background: #FDE2E2;
+            color: #C93B3B;
+        }
+
+        .success {
+            background: #DCF3DF;
+            color: #2D8A4E;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <h2>StudentHub</h2>
+
+    <p class="subtitle">Student Management System</p>
+
+    <div class="message error" th:if="${param.error}">
+        Invalid username or password.
+    </div>
+
+    <div class="message success" th:if="${param.logout}">
+        You have logged out successfully.
+    </div>
+
+    <div class="message success"
+         th:if="${success}"
+         th:text="${success}">
+    </div>
+
+    <form th:action="@{/login}" method="post">
+
+        <label>Username</label>
+
+        <input type="text"
+               name="username"
+               placeholder="Enter username"
+               required>
+
+        <label>Password</label>
+
+        <input type="password"
+               name="password"
+               placeholder="Enter password"
+               required>
+
+        <button type="submit">Login</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

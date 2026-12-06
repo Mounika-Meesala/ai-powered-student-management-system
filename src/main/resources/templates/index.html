@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal | StudentHub</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div>
+                <h2>StudentHub</h2>
+                <span>Admin Portal</span>
+            </div>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav>
+            <a href="#" class="nav-link active" data-section="dashboard">
+                <span>▦</span> Dashboard
+            </a>
+            <a href="#" class="nav-link" data-section="students">
+                <span>♙</span> Students
+            </a>
+            <a href="#" class="nav-link" data-section="attendance">
+                <span>✓</span> Attendance
+            </a>
+            <a href="#" class="nav-link" data-section="grades">
+                <span>★</span> Exams &amp; Grades
+            </a>
+            <a href="#" class="nav-link" data-section="analytics">
+                <span>◔</span> Analytics
+            </a>
+            <a href="#" class="nav-link" data-section="announcements">
+                <span>⚑</span> Announcements
+            </a>
+            <a href="#" class="nav-link" data-section="ai">
+                <span>✦</span> Gemini AI
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="admin-card">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Admin Account</small>
+                </div>
+            </div>
+            <form th:action="@{/logout}" action="/logout" method="post" class="logout-form">
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1 id="page-title">Dashboard</h1>
+                <p id="page-subtitle">Welcome to your Student Management Portal</p>
+            </div>
+            <div class="topbar-actions">
+                <button class="primary-btn" onclick="openAddModal()">
+                    + Add Student
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="app-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">♙</div>
+                    <p>Total Students</p>
+                    <h2 id="total-students">0</h2>
+                    <small>Registered students</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">✓</div>
+                    <p>Overall Attendance</p>
+                    <h2 id="dash-attendance-rate">0%</h2>
+                    <small>Across recorded sessions</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">★</div>
+                    <p>Average Exam Score</p>
+                    <h2 id="dash-avg-score">0%</h2>
+                    <small id="dash-at-risk-note">0 at-risk students</small>
+                </div>
+            </div>
+
+            <div class="two-col-grid">
+                <div class="content-card">
+                    <div class="section-header">
+                        <div>
+                            <h2>Recent Students</h2>
+                            <p>Recently added student records</p>
+                        </div>
+                        <button class="text-btn" onclick="showSection('students')">
+                            View All →
+                        </button>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Student Name</th>
+                                    <th>Roll Number</th>
+                                    <th>Department</th>
+                                    <th>Year</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-students">
+                                <tr><td colspan="5">Loading students...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="section-header">
+                        <div>
+                            <h2>Latest Announcements</h2>
+                            <p>Recent campus notices</p>
+                        </div>
+                        <button class="text-btn" onclick="showSection('announcements')">
+                            Manage →
+                        </button>
+                    </div>
+                    <div id="dashboard-announcements" class="notice-list">
+                        <p class="muted-text">Loading announcements...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Students Section -->
+        <section id="students-section" class="app-section hidden">
+            <div class="content-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Student Records</h2>
+                        <p>Manage all registered students</p>
+                    </div>
+                </div>
+
+                <div class="filters">
+                    <input type="text" id="search-input"
+                           placeholder="Search by name or roll number...">
+
+                    <select id="department-filter">
+                        <option value="">All Departments</option>
+                    </select>
+
+                    <select id="year-filter">
+                        <option value="">All Years</option>
+                        <option value="1">1st Year</option>
+                        <option value="2">2nd Year</option>
+                        <option value="3">3rd Year</option>
+                        <option value="4">4th Year</option>
+                    </select>
+
+                    <button class="secondary-btn" onclick="resetFilters()">
+                        Reset
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Roll Number</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Year</th>
+                                <th>Phone</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-table">
+                            <tr><td colspan="8">Loading students...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="record-count" id="record-count"></p>
+            </div>
+        </section>
+
+        <!-- Attendance Section -->
+        <section id="attendance-section" class="app-section hidden">
+            <div class="content-card mb-20">
+                <div class="section-header">
+                    <div>
+                        <h2>Mark Class Attendance</h2>
+                        <p>Select date, subject, and optional class filters to mark attendance in bulk</p>
+                    </div>
+                    <div class="inline-actions">
+                        <button type="button" class="secondary-btn" onclick="setAllAttendanceStatus('PRESENT')">All Present</button>
+                        <button type="button" class="primary-btn" onclick="submitBulkAttendance()">Save Attendance</button>
+                    </div>
+                </div>
+
+                <div class="filters">
+                    <input type="date" id="att-date" required>
+                    <input type="text" id="att-subject" placeholder="Subject (e.g. Data Structures)" value="General">
+                    <select id="att-dept-filter" onchange="renderBulkAttendanceRoster()">
+                        <option value="">All Departments</option>
+                    </select>
+                    <select id="att-year-filter" onchange="renderBulkAttendanceRoster()">
+                        <option value="">All Years</option>
+                        <option value="1">1st Year</option>
+                        <option value="2">2nd Year</option>
+                        <option value="3">3rd Year</option>
+                        <option value="4">4th Year</option>
+                    </select>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Student Name</th>
+                                <th>Dept / Year</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bulk-attendance-table">
+                            <tr><td colspan="5">Loading roster...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="two-col-grid">
+                <div class="content-card">
+                    <div class="section-header">
+                        <div>
+                            <h2>Attendance Summary by Student</h2>
+                            <p>Overall attendance percentage (&lt; 75% flagged)</p>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Name</th>
+                                    <th>Attended / Total</th>
+                                    <th>Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-summary-table">
+                                <tr><td colspan="4">Loading summary...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="section-header">
+                        <div>
+                            <h2>Recent Attendance Logs</h2>
+                            <p>Latest recorded sessions</p>
+                        </div>
+                        <input type="date" id="att-log-date-filter" class="compact-input" onchange="loadAttendanceData()">
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Student</th>
+                                    <th>Subject</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-log-table">
+                                <tr><td colspan="5">Loading records...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Exams & Grades Section -->
+        <section id="grades-section" class="app-section hidden">
+            <div class="content-card mb-20">
+                <div class="section-header">
+                    <div>
+                        <h2 id="grade-form-title">Record Examination Grade</h2>
+                        <p>Add or update student exam scores (percentage and grade letter auto-calculated)</p>
+                    </div>
+                </div>
+
+                <form id="grade-form" class="form-grid-4">
+                    <input type="hidden" id="grade-id">
+                    <div class="form-group">
+                        <label for="grade-student">Student</label>
+                        <select id="grade-student" required>
+                            <option value="">Select Student</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="grade-exam">Exam Name</label>
+                        <input type="text" id="grade-exam" placeholder="e.g. Midterm Exam" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="grade-subject">Subject</label>
+                        <input type="text" id="grade-subject" placeholder="e.g. Operating Systems" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="grade-semester">Semester</label>
+                        <input type="text" id="grade-semester" placeholder="e.g. Sem 4" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="grade-marks">Marks Obtained</label>
+                        <input type="number" step="0.01" min="0" id="grade-marks" placeholder="85" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="grade-max">Max Marks</label>
+                        <input type="number" step="0.01" min="1" id="grade-max" value="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="grade-date">Exam Date</label>
+                        <input type="date" id="grade-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="grade-remarks">Remarks</label>
+                        <input type="text" id="grade-remarks" placeholder="Optional feedback">
+                    </div>
+                    <div class="form-actions-full">
+                        <button type="button" class="secondary-btn" onclick="resetGradeForm()">Clear</button>
+                        <button type="submit" class="primary-btn" id="grade-save-btn">Save Grade</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="content-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Examination Results</h2>
+                        <p id="grade-results-summary">Filter and manage recorded marks by department, year, subject, or semester</p>
+                    </div>
+                </div>
+
+                <div class="filters">
+                    <input type="text" id="grade-search-filter" placeholder="Search student or roll no..." oninput="renderFilteredGrades()">
+                    <select id="grade-dept-filter" onchange="renderFilteredGrades()">
+                        <option value="">All Departments</option>
+                    </select>
+                    <select id="grade-year-filter" onchange="renderFilteredGrades()">
+                        <option value="">All Years</option>
+                        <option value="1">1st Year</option>
+                        <option value="2">2nd Year</option>
+                        <option value="3">3rd Year</option>
+                        <option value="4">4th Year</option>
+                    </select>
+                    <input type="text" id="grade-subject-filter" placeholder="Filter subject..." oninput="renderFilteredGrades()">
+                    <input type="text" id="grade-semester-filter" placeholder="Filter semester..." oninput="renderFilteredGrades()">
+                    <button type="button" class="secondary-btn" onclick="resetGradeFilters()">Reset</button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Student</th>
+                                <th>Dept / Year</th>
+                                <th>Exam</th>
+                                <th>Subject</th>
+                                <th>Semester</th>
+                                <th>Marks</th>
+                                <th>%</th>
+                                <th>Grade</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="grades-table">
+                            <tr><td colspan="10">Loading grades...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Academic Analytics Section -->
+        <section id="analytics-section" class="app-section hidden">
+            <div class="stats-grid-4">
+                <div class="stat-card">
+                    <p>Attendance Rate</p>
+                    <h2 id="an-attendance-rate">0%</h2>
+                    <small id="an-attendance-count">0 records</small>
+                </div>
+                <div class="stat-card">
+                    <p>Exam Average</p>
+                    <h2 id="an-avg-marks">0%</h2>
+                    <small id="an-exam-count">0 exam entries</small>
+                </div>
+                <div class="stat-card">
+                    <p>Pass Rate</p>
+                    <h2 id="an-pass-rate">0%</h2>
+                    <small>Grades D and above</small>
+                </div>
+                <div class="stat-card">
+                    <p>At-Risk Students</p>
+                    <h2 id="an-risk-count" class="text-danger">0</h2>
+                    <small>&lt; 75% att. or &lt; 50% avg</small>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="content-card">
+                    <h3>Students &amp; Performance by Department</h3>
+                    <div class="chart-box"><canvas id="chart-dept-perf"></canvas></div>
+                </div>
+                <div class="content-card">
+                    <h3>Grade Distribution</h3>
+                    <div class="chart-box"><canvas id="chart-grade-dist"></canvas></div>
+                </div>
+                <div class="content-card">
+                    <h3>Daily Attendance Trend</h3>
+                    <div class="chart-box"><canvas id="chart-att-trend"></canvas></div>
+                </div>
+                <div class="content-card">
+                    <h3>Students by Academic Year</h3>
+                    <div class="chart-box"><canvas id="chart-year-dist"></canvas></div>
+                </div>
+            </div>
+
+            <div class="content-card mt-20">
+                <div class="section-header">
+                    <div>
+                        <h2>At-Risk Students Alert List</h2>
+                        <p>Students with attendance below 75% or exam average below 50%</p>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Name</th>
+                                <th>Dept / Year</th>
+                                <th>Attendance %</th>
+                                <th>Exam Avg %</th>
+                                <th>Risk Reason</th>
+                                <th>AI Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="at-risk-table">
+                            <tr><td colspan="7">Loading analytics...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Announcements Section -->
+        <section id="announcements-section" class="app-section hidden">
+            <div class="two-col-grid">
+                <div class="content-card">
+                    <div class="section-header">
+                        <div>
+                            <h2>Publish Announcement</h2>
+                            <p>Broadcast notices to students or staff</p>
+                        </div>
+                    </div>
+
+                    <form id="announcement-form" class="stacked-form">
+                        <div class="form-group">
+                            <label for="ann-title">Title</label>
+                            <input type="text" id="ann-title" placeholder="e.g. Midterm Schedule Released" required>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="ann-audience">Audience</label>
+                                <select id="ann-audience">
+                                    <option value="ALL">All Users</option>
+                                    <option value="STUDENT">Students Only</option>
+                                    <option value="ADMIN">Admins Only</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ann-priority">Priority</label>
+                                <select id="ann-priority">
+                                    <option value="NORMAL">Normal</option>
+                                    <option value="IMPORTANT">Important</option>
+                                    <option value="URGENT">Urgent</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="ann-content">Message</label>
+                            <textarea id="ann-content" rows="5" placeholder="Write the announcement details..." required></textarea>
+                        </div>
+                        <button type="submit" class="primary-btn">Publish Announcement</button>
+                    </form>
+                </div>
+
+                <div class="content-card">
+                    <div class="section-header">
+                        <div>
+                            <h2>All Announcements</h2>
+                            <p>Published notices ordered newest first</p>
+                        </div>
+                    </div>
+                    <div id="admin-announcements-list" class="notice-list">
+                        <p class="muted-text">Loading announcements...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gemini AI Section -->
+        <section id="ai-section" class="app-section hidden">
+            <div class="two-col-grid">
+                <div class="content-card">
+                    <div class="section-header">
+                        <div>
+                            <h2>Gemini Performance Analyzer</h2>
+                            <p>Generate AI-powered academic insights &amp; intervention plan for any student</p>
+                        </div>
+                    </div>
+
+                    <div class="filters">
+                        <select id="ai-student-select">
+                            <option value="">Select a student...</option>
+                        </select>
+                        <button type="button" class="primary-btn" id="ai-analyze-btn" onclick="runAdminStudentAnalysis()">
+                            ✦ Analyze Performance
+                        </button>
+                    </div>
+
+                    <div id="ai-analysis-result" class="ai-output-box">
+                        <p class="muted-text">Select a student and click "Analyze Performance" to generate a Gemini AI report.</p>
+                    </div>
+                </div>
+
+                <div class="content-card chat-panel">
+                    <div class="section-header">
+                        <div>
+                            <h2>StudentHub Gemini Chatbot</h2>
+                            <p>Ask questions about institutional analytics, at-risk students, or draft notices</p>
+                        </div>
+                    </div>
+
+                    <div id="admin-chat-messages" class="chat-messages">
+                        <div class="chat-bubble bot">
+                            Hello! I am StudentHub AI powered by Google Gemini. Ask me about department performance, attendance trends, or at-risk students.
+                        </div>
+                    </div>
+
+                    <div class="quick-prompts">
+                        <button type="button" class="chip-btn" onclick="sendAdminQuickPrompt('Which students are currently at risk and why?')">At-risk summary</button>
+                        <button type="button" class="chip-btn" onclick="sendAdminQuickPrompt('Compare attendance and exam scores across departments.')">Dept comparison</button>
+                        <button type="button" class="chip-btn" onclick="sendAdminQuickPrompt('Draft a short announcement reminding students to maintain 75% attendance.')">Draft notice</button>
+                    </div>
+
+                    <form id="admin-chat-form" class="chat-input-row">
+                        <input type="text" id="admin-chat-input" placeholder="Ask Gemini AI..." required>
+                        <button type="submit" class="primary-btn" id="admin-chat-send">Send</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- Add/Edit Student Modal -->
+<div class="modal-overlay hidden" id="student-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <h2 id="modal-title">Add New Student</h2>
+                <p>Enter the student's information below</p>
+            </div>
+            <button class="close-btn" onclick="closeModal()">×</button>
+        </div>
+
+        <form id="student-form">
+            <input type="hidden" id="student-id">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" required placeholder="Enter full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="rollNumber">Roll Number</label>
+                    <input type="text" id="rollNumber" required placeholder="Enter roll number">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" required placeholder="Enter email">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="text" id="phone" placeholder="Enter phone number">
+                </div>
+
+                <div class="form-group">
+                    <label for="department">Department</label>
+                    <select id="department" required>
+                        <option value="">Select Department</option>
+                        <option value="CSE">CSE</option>
+                        <option value="IT">IT</option>
+                        <option value="ECE">ECE</option>
+                        <option value="EEE">EEE</option>
+                        <option value="MECH">MECH</option>
+                        <option value="CIVIL">CIVIL</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="year">Academic Year</label>
+                    <select id="year" required>
+                        <option value="">Select Year</option>
+                        <option value="1">1st Year</option>
+                        <option value="2">2nd Year</option>
+                        <option value="3">3rd Year</option>
+                        <option value="4">4th Year</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="secondary-btn" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="primary-btn" id="save-btn">Save Student</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="/js/script.js"></script>
+</body>
+</html>

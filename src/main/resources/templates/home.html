@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Student Management System</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #F7F8FC;
+            color: #1F2437;
+        }
+
+        header {
+            background: #485175;
+            color: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        nav a {
+            color: #F7F8FC;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: 500;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 86px 20px;
+            background: #FFFFFF;
+            border-bottom: 1px solid #ECEEF4;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            color: #485175;
+        }
+
+        .hero p {
+            color: #8C93A6;
+            font-size: 17px;
+            line-height: 1.6;
+        }
+
+        .buttons {
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 25px;
+            margin: 8px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login {
+            background: #485175;
+            color: white;
+        }
+
+        .register {
+            background: #FDF1EA;
+            color: #C86A3B;
+            border: 1px solid #F29F74;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            padding: 45px 8%;
+            flex-wrap: wrap;
+        }
+
+        .feature {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            width: 280px;
+            text-align: center;
+            border: 1px solid #ECEEF4;
+            box-shadow: 0 4px 18px rgba(31, 36, 55, 0.04);
+        }
+
+        .feature h3 {
+            color: #485175;
+        }
+
+        footer {
+            background: #485175;
+            color: #EAEDF8;
+            text-align: center;
+            padding: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Student Management System</h2>
+
+    <nav>
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/login}">Login</a>
+        <a th:href="@{/register}">Register</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>Welcome to Student Management System</h1>
+
+    <p>
+        A centralized platform to manage student records,
+        academic information and student profiles.
+    </p>
+
+    <div class="buttons">
+        <a th:href="@{/login}" class="btn login">Login</a>
+        <a th:href="@{/register}" class="btn register">
+            Student Registration
+        </a>
+    </div>
+</section>
+
+<section class="features">
+
+    <div class="feature">
+        <h3>Admin Management</h3>
+        <p>Manage student records, update information,
+           search students and maintain academic details.</p>
+    </div>
+
+    <div class="feature">
+        <h3>Student Portal</h3>
+        <p>Students can securely log in and view
+           their personal and academic information.</p>
+    </div>
+
+    <div class="feature">
+        <h3>Secure Access</h3>
+        <p>Separate login access and dashboards
+           for administrators and students.</p>
+    </div>
+
+</section>
+
+<footer>
+    Student Management System | Developed using Spring Boot
+</footer>
+
+</body>
+</html>

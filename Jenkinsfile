@@ -1,9 +1,10 @@
+
 pipeline {
     agent any
 
     environment {
+        DOCKER = 'C:\\Users\\MOUNIKA\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
         IMAGE_NAME = 'student-management'
-        IMAGE_TAG  = "${env.BUILD_NUMBER}"
     }
 
     options {
@@ -12,6 +13,7 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
@@ -20,63 +22,44 @@ pipeline {
 
         stage('Build & Test') {
             steps {
-                script {
-                    if (isUnix()) {
-                        sh 'mvn -B clean test'
-                    } else {
-                        bat 'mvn -B clean test'
-                    }
-                }
+                bat 'mvnw.cmd -B clean test'
             }
             post {
                 always {
-                    junit allowEmptyResults: true, testResults: 'target/surefire-reports/*.xml'
+                    junit allowEmptyResults: true,
+                        testResults: 'target/surefire-reports/*.xml'
                 }
             }
         }
 
         stage('Package Application') {
             steps {
-                script {
-                    if (isUnix()) {
-                        sh 'mvn -B package -DskipTests'
-                    } else {
-                        bat 'mvn -B package -DskipTests'
-                    }
-                }
-                archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+                bat 'mvnw.cmd -B package -DskipTests'
+                archiveArtifacts artifacts: 'target/*.jar',
+                    fingerprint: true
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                script {
-                    if (isUnix()) {
-                        sh "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} -t ${IMAGE_NAME}:latest ."
-                    } else {
-                        bat "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} -t ${IMAGE_NAME}:latest ."
-                    }
-                }
+                bat '"%DOCKER%" build -t %IMAGE_NAME%:%BUILD_NUMBER% -t %IMAGE_NAME%:latest .'
             }
         }
 
-        stage('Deploy Container Stack') {
+        stage('Deploy Application') {
             when {
-                anyOf {
-                    branch 'main'
-                    branch 'master'
-                }
-            }
-            environment {
-                GEMINI_API_KEY = credentials('gemini-api-key')
+                branch 'main'
             }
             steps {
-                script {
-                    if (isUnix()) {
-                        sh 'docker compose up -d --build'
-                    } else {
-                        bat 'docker compose up -d --build'
-                    }
+                withCredentials([
+                    file(credentialsId: 'student-management-env',
+                         variable: 'ENV_FILE')
+                ]) {
+                    bat '''
+                    copy /Y "%ENV_FILE%" ".env"
+                    "%DOCKER%" --context desktop-linux compose -p student-management up -d --build app
+                    del /Q ".env"
+                    '''
                 }
             }
         }
@@ -84,10 +67,10 @@ pipeline {
 
     post {
         success {
-            echo "Pipeline completed successfully for build #${env.BUILD_NUMBER}"
+            echo 'CI/CD pipeline completed successfully!'
         }
         failure {
-            echo "Pipeline failed on build #${env.BUILD_NUMBER}. Check test and build logs."
+            echo 'Pipeline failed. Check Console Output.'
         }
     }
 }
